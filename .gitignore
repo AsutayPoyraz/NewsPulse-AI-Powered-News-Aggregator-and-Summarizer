@@ -1,0 +1,24 @@
+# --- GİZLİ / HASSAS DOSYALAR (asla GitHub'a yüklenmemeli) ---
+.env
+*.env
+!.env.example
+
+# --- Üretilen / kişisel veri dosyaları ---
+raporlar/
+favoriler.json
+guvenilirlik_cache.json
+takip_edilenler.json
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+*.egg-info/
+
+# --- Editör / işletim sistemi ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

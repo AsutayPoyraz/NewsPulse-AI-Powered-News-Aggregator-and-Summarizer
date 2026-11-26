@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Haber Özeti Botu</title>
+<style>
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f2f2f2;
+    color: #222;
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  h1 {
+    border-bottom: 3px solid #333;
+    padding-bottom: 10px;
+  }
+  .calistir-formu {
+    margin: 24px 0;
+  }
+  button {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 1em;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #1558b0;
+  }
+  .mesaj {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+  .mesaj.basarili { background: #e6f4ea; color: #1e7e34; }
+  .mesaj.hata { background: #fce8e6; color: #c5221f; }
+  .mesaj.uyari { background: #fff4e5; color: #975a16; }
+
+  .rapor-listesi {
+    list-style: none;
+    padding: 0;
+  }
+  .rapor-listesi li {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rapor-listesi a {
+    color: #1a73e8;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  .rapor-listesi a:hover {
+    text-decoration: underline;
+  }
+  .tarih {
+    color: #777;
+    font-size: 0.85em;
+  }
+  .bos-liste {
+    color: #777;
+  }
+
+  .takip-formu {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .takip-formu input[type="text"] {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1em;
+  }
+  .takip-formu button {
+    padding: 10px 16px;
+  }
+  .takip-listesi {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 30px;
+  }
+  .takip-listesi li {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .takip-listesi .konu-adi {
+    font-weight: bold;
+  }
+  .takip-listesi button {
+    background: #dc2626;
+    padding: 6px 12px;
+    font-size: 0.85em;
+  }
+  .takip-listesi button:hover {
+    background: #b91c1c;
+  }
+</style>
+</head>
+<body>
+
+<h1>📰 Haber Özeti Botu</h1>
+
+{% with mesajlar = get_flashed_messages(with_categories=true) %}
+  {% if mesajlar %}
+    {% for kategori, mesaj in mesajlar %}
+      <div class="mesaj {{ kategori }}">{{ mesaj }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<form class="calistir-formu" action="{{ url_for('calistir') }}" method="post">
+  <button type="submit">Haberleri Getir ve Özetle</button>
+</form>
+
+<h2>🔖 Takip Edilen Konular</h2>
+<p style="color:#777; font-size:0.9em;">
+  Buraya eklediğiniz konular, "Haberleri Getir ve Özetle" her çalıştığında
+  otomatik olarak araştırılır; gelişme varsa özetlenir, yoksa raporda
+  "gelişme yok" olarak belirtilir.
+</p>
+
+<form class="takip-formu" action="{{ url_for('takip_ekle_route') }}" method="post">
+  <input type="text" name="konu" placeholder="Örn. deprem, enflasyon, transfer haberleri..." required>
+  <button type="submit">+ Takip Et</button>
+</form>
+
+{% if takip_konulari %}
+  <ul class="takip-listesi">
+    {% for konu in takip_konulari %}
+      <li>
+        <span class="konu-adi">{{ konu }}</span>
+        <form action="{{ url_for('takip_cikar_route', konu=konu) }}" method="post" style="margin:0;">
+          <button type="submit">Çıkar</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="bos-liste">Henüz takip ettiğiniz bir konu yok.</p>
+{% endif %}
+
+<h2>Geçmiş Raporlar</h2>
+
+{% if raporlar %}
+  <ul class="rapor-listesi">
+    {% for rapor in raporlar %}
+      <li>
+        <a href="{{ url_for('rapor_goster', dosya_adi=rapor.dosya_adi) }}" target="_blank">
+          {{ rapor.dosya_adi }}
+        </a>
+        <span class="tarih">{{ rapor.olusturulma }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="bos-liste">Henüz oluşturulmuş bir rapor yok. Yukarıdaki butona basarak ilk raporu oluşturabilirsiniz.</p>
+{% endif %}
+
+</body>
+</html>
